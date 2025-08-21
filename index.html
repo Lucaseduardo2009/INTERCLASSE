@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interclasse - Futsal e Vôlei</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Interclasse Escolar - Futsal e Vôlei</h1>
+    <p>Chaveamento estilo copa simples (16 equipes) com disputa de 3º lugar</p>
+  </header>
+
+  <section class="instructions" aria-label="Instruções de uso">
+    <h2>Como usar</h2>
+    <ol>
+      <li>Confira/edite os nomes das 16 turmas em cada modalidade.</li>
+      <li>Clique em <strong>Gerar Chaveamento</strong> para criar as oitavas de final.</li>
+      <li>Digite os resultados de cada partida. Ao definir um vencedor, o time avança automaticamente para a fase seguinte.</li>
+      <li>Empates não são permitidos. Em caso de empate, ajuste os placares.</li>
+      <li>A disputa de <strong>3º lugar</strong> é gerada automaticamente a partir dos perdedores das semifinais.</li>
+      <li>Use <strong>Limpar Resultados</strong> para zerar os placares mantendo os times.</li>
+    </ol>
+  </section>
+
+  <main class="app-main">
+    <div class="view-switch" aria-label="Escolher modalidade">
+      <button class="btn tab" id="tab-futsal" data-target="futsal" aria-pressed="true">Futsal</button>
+      <button class="btn tab" id="tab-volei" data-target="volei" aria-pressed="false">Vôlei</button>
+      <button class="btn" id="print-bracket-sumula">Imprimir chaveamento e súmula (PDF)</button>
+    </div>
+    <section id="futsal" class="modality" aria-label="Torneio de Futsal">
+      <div class="modality-header">
+        <h2>Futsal</h2>
+      </div>
+      <div class="modality-content">
+        <div class="teams-card">
+          <h3>Turmas participantes (16)</h3>
+          <div class="team-list" data-modality="futsal">
+            <!-- Inputs de equipes gerados via JS -->
+          </div>
+          <div class="controls">
+            <button class="btn primary" data-action="generate" data-modality="futsal">Gerar Chaveamento</button>
+            <button class="btn" data-action="draw" data-modality="futsal">Sorteio automático das oitavas de final</button>
+            <button class="btn" data-action="clear-scores" data-modality="futsal" disabled>Limpar Resultados</button>
+          </div>
+          <div class="feedback" id="futsal-feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="bracket-card">
+          <h3>Chaveamento</h3>
+          <div class="bracket" id="futsal-bracket" aria-label="Chaveamento Futsal">
+            <!-- Chaveamento gerado via JS -->
+          </div>
+          <div class="podium" id="futsal-podium" aria-label="Pódio Futsal">
+            <div class="podium-item"><span>Campeão:</span> <strong id="futsal-campeao">—</strong></div>
+            <div class="podium-item"><span>Vice:</span> <strong id="futsal-vice">—</strong></div>
+            <div class="podium-item"><span>3º lugar:</span> <strong id="futsal-terceiro">—</strong></div>
+          </div>
+
+          <div class="ranking" id="futsal-ranking" aria-label="Ranking final Futsal">
+            <h3>Ranking final</h3>
+            <ol id="futsal-ranking-list"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="volei" class="modality" aria-label="Torneio de Vôlei">
+      <div class="modality-header">
+        <h2>Vôlei</h2>
+      </div>
+      <div class="modality-content">
+        <div class="teams-card">
+          <h3>Turmas participantes (16)</h3>
+          <div class="team-list" data-modality="volei">
+            <!-- Inputs de equipes gerados via JS -->
+          </div>
+          <div class="controls">
+            <button class="btn primary" data-action="generate" data-modality="volei">Gerar Chaveamento</button>
+            <button class="btn" data-action="draw" data-modality="volei">Sorteio automático das oitavas de final</button>
+            <button class="btn" data-action="clear-scores" data-modality="volei" disabled>Limpar Resultados</button>
+          </div>
+          <div class="feedback" id="volei-feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="bracket-card">
+          <h3>Chaveamento</h3>
+          <div class="bracket" id="volei-bracket" aria-label="Chaveamento Vôlei">
+            <!-- Chaveamento gerado via JS -->
+          </div>
+          <div class="podium" id="volei-podium" aria-label="Pódio Vôlei">
+            <div class="podium-item"><span>Campeão:</span> <strong id="volei-campeao">—</strong></div>
+            <div class="podium-item"><span>Vice:</span> <strong id="volei-vice">—</strong></div>
+            <div class="podium-item"><span>3º lugar:</span> <strong id="volei-terceiro">—</strong></div>
+          </div>
+
+          <div class="ranking" id="volei-ranking" aria-label="Ranking final Vôlei">
+            <h3>Ranking final</h3>
+            <ol id="volei-ranking-list"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="sumula" class="modality" aria-label="Súmula da Partida">
+    <div class="modality-header">
+      <h2>Súmula da Partida</h2>
+      <p class="muted">Clique em "Súmula" em qualquer partida do chaveamento para preencher automaticamente.</p>
+    </div>
+    <div class="modality-content">
+      <div class="sumula-card">
+        <div class="sumula-grid">
+          <div class="field">
+            <label for="sumula-modalidade">Modalidade</label>
+            <input id="sumula-modalidade" type="text" placeholder="Futsal / Vôlei" readonly>
+          </div>
+          <div class="field">
+            <label for="sumula-fase">Fase</label>
+            <input id="sumula-fase" type="text" placeholder="Oitavas / Quartas / Semifinal / Final / 3º lugar" readonly>
+          </div>
+          <div class="field">
+            <label for="sumula-partida">Partida</label>
+            <input id="sumula-partida" type="text" placeholder="Identificador da partida" readonly>
+          </div>
+          <div class="field">
+            <label for="sumula-datahora">Data e Hora</label>
+            <input id="sumula-datahora" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="sumula-local">Local</label>
+            <input id="sumula-local" type="text" placeholder="Quadra / Ginásio">
+          </div>
+        </div>
+
+        <div class="teams-block">
+          <div class="team-col">
+            <label for="sumula-equipe-a">Equipe A</label>
+            <input id="sumula-equipe-a" type="text" readonly>
+            <label for="sumula-placar-a">Placar A</label>
+            <input id="sumula-placar-a" type="number" min="0" placeholder="0">
+          </div>
+          <div class="team-col">
+            <label for="sumula-equipe-b">Equipe B</label>
+            <input id="sumula-equipe-b" type="text" readonly>
+            <label for="sumula-placar-b">Placar B</label>
+            <input id="sumula-placar-b" type="number" min="0" placeholder="0">
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="sumula-arbitros">Árbitro(s)</label>
+          <input id="sumula-arbitros" type="text" placeholder="Nome(s) do(s) árbitro(s)">
+        </div>
+        <div class="field full">
+          <label for="sumula-obs">Ocorrências / Observações</label>
+          <textarea id="sumula-obs" rows="4" placeholder="Anotações da partida, cartões, destaques, etc."></textarea>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="sumula-clear">Limpar Súmula</button>
+          <button class="btn primary" id="sumula-print">Imprimir Súmula</button>
+          <span class="feedback" id="sumula-feedback" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <small>Interclasse escolar • Chaveamento automático • Atualização de resultados em tempo real</small>
+  </footer>
+
+  <script defer src="app.js"></script>
+</body>
+<style>
+  /* Fallback mínimo caso o styles.css não carregue */
+  .noscript { padding: 12px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 8px; }
+  .noscript strong { color: #856404; }
+</style>
+<noscript>
+  <div class="noscript"><strong>Aviso:</strong> Ative o JavaScript para usar o chaveamento.</div>
+</noscript>
+</html>
+
+
